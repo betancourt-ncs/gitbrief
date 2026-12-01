@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from fastapi import FastAPI, Request, Depends, HTTPException, BackgroundTasks, Response
 from sqlalchemy.orm import Session
 from payload_parser import parse_push_event, parse_pr_event, parse_release_event
@@ -10,11 +11,19 @@ from auth import verify_signature
 from filters import is_social_eligible, is_direct_eligible
 from briefing import generate_and_post_social, generate_and_post_direct
 
+
+# Logs
+# default to INFO if LOG_LEVEL is not set (safe for production)
+log_level_name = os.getenv("LOG_LEVEL", "INFO").upper()
+
+# safely resolve the string to a logging constant, falling back to INFO if invalid
+log_level = getattr(logging, log_level_name, logging.INFO)
+
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=log_level,
     format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
 )
-# Supressing third party libraries' internal DEBUG logs (silenced so my own loggers aren't buried)
+# supressing third party libraries' internal DEBUG logs (silenced so my own loggers aren't buried)
 logging.getLogger("openai").setLevel(logging.INFO)  # INFO surfaces OpenAI SDK retry attempts
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)

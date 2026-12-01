@@ -43,7 +43,8 @@ if __name__ == "__main__":
     test_hmac = "sha256=" + \
         hmac.new(SIGNING_SECRET_BYTES, raw_body, hashlib.sha256).hexdigest()
 
-    response = requests.post("http://127.0.0.1:8000/webhook", data=raw_body,
+    WEBHOOK_TARGET_URL = os.getenv("WEBHOOK_TARGET_URL", "http://127.0.0.1:8000/webhook")
+    response = requests.post(WEBHOOK_TARGET_URL, data=raw_body,
                              headers={
                                  "X-Hub-Signature-256": test_hmac,
                                  "X-GitHub-Delivery": "1ce88066-a64d-11f1-90fe-bc5f87e66eca",
