@@ -35,7 +35,7 @@ parsed_data['event_type'] = "push"
 
 if __name__ == "__main__":
     load_dotenv()
-    SIGNING_SECRET = os.getenv("LOCAL_SIGNING_SECRET")
+    SIGNING_SECRET = os.getenv("PROD_SIGNING_SECRET")
     if not SIGNING_SECRET:
         raise ValueError("Not found in .env")
 
