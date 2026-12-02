@@ -5,12 +5,11 @@
 ![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4o--mini-412991?logo=openai&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**gitbrief** is an event-driven automation tool that listens for your GitHub push events and uses an LLM to generate a professional, shareable brief delivered to Slack automatically.
+**gitbrief** is an event-driven automation tool that listens for your GitHub push, pull request, and release events and uses an LLM to generate a professional, shareable briefs delivered to Slack automatically.
 
 The workflow: a developer pushes to GitHub, and gitbrief automatically produces a professional, human-readable brief of what was built, what stack was used, and what concepts were applied. The output is formatted for real social audiences: LinkedIn, Twitter/X, forums, communities, or any online/social media outlets.
 
 This tool is best suited for developers who build in public, to make the project or features sharing process more efficient.
-
 
 Push to GitHub. Get a social media-ready summary in Slack. No manual writing.
 
@@ -71,14 +70,14 @@ slack.py (POSTs the brief to Slack via incoming webhook)
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Server | FastAPI + uvicorn |
-| Tunneling | ngrok |
-| LLM | OpenAI Responses API (`gpt-4o-mini`) |
-| Slack integration | Incoming Webhooks |
-| HTTP client | requests |
-| Environment | python-dotenv |
+| Layer             | Technology                           |
+| ----------------- | ------------------------------------ |
+| Server            | FastAPI + uvicorn                    |
+| Tunneling         | ngrok                                |
+| LLM               | OpenAI Responses API (`gpt-4o-mini`) |
+| Slack integration | Incoming Webhooks                    |
+| HTTP client       | requests                             |
+| Environment       | python-dotenv                        |
 
 ---
 
@@ -137,11 +136,13 @@ SLACK_WEBHOOK_URL=your_slack_incoming_webhook_url
 <summary>Where to get these values</summary>
 
 **OpenAI API Key**
+
 1. Go to [platform.openai.com](https://platform.openai.com)
 2. Navigate to API Keys → Create new secret key
 3. Copy immediately — you won't see it again
 
 **Slack Webhook URL**
+
 1. Go to [api.slack.com/apps](https://api.slack.com/apps) → Create New App → From scratch
 2. Enable **Incoming Webhooks** under Features
 3. Add a new webhook to your workspace and select a channel
@@ -171,11 +172,11 @@ ngrok http --url=your-static-domain.ngrok-free.app 8000
 
 In your GitHub repo → Settings → Webhooks → Add webhook:
 
-| Field | Value |
-|---|---|
-| Payload URL | `https://your-ngrok-domain/webhook` |
-| Content type | `application/json` |
-| Events | Just the push event |
+| Field        | Value                               |
+| ------------ | ----------------------------------- |
+| Payload URL  | `https://your-ngrok-domain/webhook` |
+| Content type | `application/json`                  |
+| Events       | Just the push event                 |
 
 Once all three are running, push to your repo. Gitbrief will parse the event, generate a brief, and post it to Slack automatically.
 
@@ -184,4 +185,3 @@ Once all three are running, push to your repo. Gitbrief will parse the event, ge
 ## License
 
 MIT
-
