@@ -43,7 +43,7 @@ def generate_direct_brief(parsed_data):
         instructions=instructions,
         input=json.dumps(parsed_data),
         temperature=0.7,
-        max_output_tokens=300
+        max_output_tokens=600
     )
 
     return response.output_text

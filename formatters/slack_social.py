@@ -43,7 +43,7 @@ def generate_social_brief(parsed_data):
         instructions=instructions,
         input=json.dumps(parsed_data),
         temperature=1.0,
-        max_output_tokens=300
+        max_output_tokens=800
     )
 
     return response.output_text
