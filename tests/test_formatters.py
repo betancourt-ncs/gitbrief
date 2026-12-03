@@ -34,13 +34,13 @@ def test_build_instructions(formatter, core_file, event_type, pair_file):
 
 # Mock testing that OpenAI was called with the right arguments and returned the right part of the reply
 @pytest.mark.parametrize(
-    "formatter, generate_brief, temperature",
+    "formatter, generate_brief, temperature, max_output_tokens",
     [
-        pytest.param(slack_social, slack_social.generate_social_brief, 1.0, id="social"),
-        pytest.param(slack_direct, slack_direct.generate_direct_brief, 0.7, id="direct"),
+        pytest.param(slack_social, slack_social.generate_social_brief, 1.0, 800, id="social"),
+        pytest.param(slack_direct, slack_direct.generate_direct_brief, 0.7, 600, id="direct"),
     ],
 )
-def test_generate_brief_calls_openai(mocker, formatter, generate_brief, temperature):
+def test_generate_brief_calls_openai(mocker, formatter, generate_brief, temperature, max_output_tokens):
     # Replace the client dependency with a mock
     mock_client = mocker.patch.object(formatter, "client")
 
@@ -61,5 +61,5 @@ def test_generate_brief_calls_openai(mocker, formatter, generate_brief, temperat
         instructions=formatter.build_instructions("push"),
         input=json.dumps(parsed_data),
         temperature=temperature,
-        max_output_tokens=300,
+        max_output_tokens=max_output_tokens,
     )
