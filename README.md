@@ -13,15 +13,15 @@
 - **Social:** a first-person draft written for a real public audience, ready to post on LinkedIn, X, or any community forum.
 - **Direct:** a concise third-person update for a team channel. It explains what changed and why, instead of simply listing commit metadata.
 
-**🥜 In a nutshell:** a developer makes changes or improvements to their project, and GitBrief automatically produces a professional, human-readable summary of what was built, what changed, and why it matters. The output is generated based on the event received and format expected (details below).
+**🥜 In a nutshell:** a developer makes changes or improvements to their project, and GitBrief automatically produces a professional, human-readable summary of what was built, the substance of what changed, and why it matters. The output is generated based on the event received and format expected (details below).
 
-**🧑‍💻 Who it's for:** this tool is best suited for developers, vibe-coders, or just about anyone that wishes to share what they're working on with others.
+**🧑‍💻 Who it's for:** this tool is best suited for developers, vibe-coders, or just about anyone that wants to share what they're working on with others.
 
 - The **social brief** is tailored for devs who like to build in public, to make the project or feature sharing process more efficient. It tells the story of the work that was done in a way that is readable by both technical and non-technical audiences. The output is a finished social media post that the developer can edit and publish themselves on LinkedIn, X, Reddit, or similar social platforms.
 
-- The **direct brief** works best for devs working in teams. It assumes readers already have project context, so it notifies teammates and collaborators through a concise and technical update: what logic actually changed, where it happened (files, branches, etc.), and how it changes the project's behavior. The output is a short, substantive update for the other people in a Slack channel to quickly understand what actually changed and why it matters.
+- The **direct brief** works best for devs working in teams. It assumes readers already have project context, so it notifies teammates and collaborators through a concise and technical update: what logic actually changed, where it happened (files, branches, etc.), and how it changes the project's behavior. The output is a short, substantive update for other people in the Slack channel to quickly understand what actually changed and its relevance in the context of the project.
 
-**🔎 Based on real evidence:** both formats are written based on real GitHub event data. The model only writes about what can be evidenced in the input, and uses **accuracy over completeness** as a governing rule. For a full view of the instructions, guidelines, and success criteria defined for each format + event pair, check out the **prompts/** folder for SOCIAL_CORE.TXT, DIRECT_CORE.TXT, and the event-specific system prompts used. They include a detailed breakdown of the identity, audience, voice, structure, length, content rules, and examples that are expected from the model.
+**🔎 Based on real evidence:** both formats are written based on real GitHub event data. The model only writes about what can be evidenced in the input, and uses **accuracy over completeness** as a governing rule. For a full view of the instructions, guidelines, and success criteria defined for each format + event pair, check out the [prompts/](prompts/) folder for `SOCIAL_CORE.TXT`, `DIRECT_CORE.TXT`, and the event-specific system prompts used. They include a detailed breakdown of the identity, audience, voice, structure, length, content rules, and examples that are expected from the model.
 
 🚀 GitBrief is a multi-tenant service deployed on Railway. Each user has their own signing secret and their own Slack destinations, and every incoming webhook is verified and routed to the right user.
 
@@ -59,12 +59,8 @@ GitBrief briefing its own v2.0 release, in both formats:
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/gitbrief-notification.png" alt="Slack notifications from GitBrief in both channels" width="420"><br>
-  <sub>Real Slack notifications: one push and one release, each briefed in both formats.</sub>
-</p>
 
-### Where the briefs end up
+### Social updates
 
 <table>
   <tr>
@@ -72,18 +68,24 @@ GitBrief briefing its own v2.0 release, in both formats:
     <td width="50%"><img src="docs/images/social-X-push.jpeg" alt="Mockup of a social brief as a post on X"></td>
   </tr>
   <tr>
-    <td><sub><b>Mockup:</b> a social brief posted to LinkedIn. Not a real post.</sub></td>
-    <td><sub><b>Mockup:</b> the same brief posted to X. Not a real post.</sub></td>
+    <td><sub><b>Mockup</b> of a social brief posted to LinkedIn (a push event)</sub></td>
+    <td><sub><b>Mockup</b> of the same brief, posted to X</sub></td>
   </tr>
+  </table>
+  
+### Direct updates
+
+<table>
   <tr>
     <td width="50%"><img src="docs/images/direct-pr-pushes.jpeg" alt="Mockup of a team Slack channel with direct briefs for a merged pull request and several pushes"></td>
     <td width="50%"><img src="docs/images/direct-notifications.jpeg" alt="Mockup of Slack notifications for direct briefs"></td>
   </tr>
   <tr>
-    <td><sub><b>Mockup:</b> a team channel receiving direct briefs for a merged PR and several pushes.</sub></td>
-    <td><sub><b>Mockup:</b> the same briefs arriving as notifications.</sub></td>
+    <td><sub><b>Mockup:</b> a Slack team channel receiving direct briefs for a merged PR and several pushes by team members</sub></td>
+    <td><sub><b>Mockup:</b> the same briefs arriving as Slack notifications</sub></td>
   </tr>
 </table>
+
 
 ---
 
@@ -93,7 +95,7 @@ GitBrief briefing its own v2.0 release, in both formats:
 | ------------ | ---------------------------- | ------------------- | ---------- |
 | Push         | Any push                     | Default branch only | Any branch |
 | Pull request | `closed` with `merged: true` | ✅                  | ✅         |
-| Release      | `published`                  | ✅                  | ✅         |
+| Release (or pre-release)      | `published`                  | ✅                  | ✅         |
 
 A format is generated only if the user has a Slack webhook configured for it. A user can have social only, direct only, or both. Every other event type is acknowledged with a `200` status code and ignored.
 
@@ -108,7 +110,7 @@ flowchart TD
     A["GitHub event<br>(push, PR merged, release published)"] --> B["POST /webhook<br>FastAPI on Railway"]
     B --> C{"Tenant lookup<br>by sender.id"}
     C -- unknown sender --> X1["404"]
-    C -- found --> D{"HMAC-SHA256 signature<br>with the tenant's secret"}
+    C -- found --> D{"HMAC-SHA256 signature verification<br>with the tenant's secret"}
     D -- missing or invalid --> X2["401"]
     D -- valid --> E["Parse payload<br>+ per-format eligibility"]
     E -- nothing eligible --> X3["200 skipped"]
@@ -121,9 +123,9 @@ flowchart TD
     J --> L["Slack: direct channel"]
 ```
 
-**The request path** (everything before the `202`) only decides whether a delivery is valid and what to do with it: identify the tenant, verify the signature, parse the payload, and check which formats are eligible. The response body reports each format as `queued` or `skipped`, with a reason.
+**The request path** (everything before the `202`) only decides whether a delivery is valid and what to do with it: identify the tenant, verify the signature, parse the payload, and check which formats are eligible for briefing. The response body reports each format as `queued` or `skipped`, with a reason.
 
-**The background path** (everything after the `202`) does the slow work. It builds the prompt, calls OpenAI, and posts to Slack, once per eligible format. GitHub never waits on it. Each format runs in its own background task, and a failure in one never stops the other.
+**The background path** (everything after the `202`) does the slow work. It builds the prompt, calls OpenAI, and posts to Slack, once per eligible format. GitHub never waits on it. Each format runs independently in its own background task, so a failure in one never stops the other.
 
 GitHub and Slack never talk to each other directly. GitBrief sits between them: it receives GitHub's outbound webhook and calls Slack's incoming webhook.
 
@@ -188,18 +190,17 @@ Each tenant is a database row holding a GitHub user ID, a signing secret, and up
 
 ### Two formats, fully independent
 
-Social and direct have separate eligibility rules, separate prompts, separate model settings (temperature 1.0 for social, 0.7 for direct), and separate background tasks. A missing webhook, a failed OpenAI call, or a Slack error in one format never affects the other.
+Social and direct have separate eligibility rules, separate prompts, separate model settings (e.g. temperature 1.0 for social, 0.7 for direct), and separate background tasks. A missing webhook, a failed OpenAI call, or a Slack error in one format never affects the other.
 
 ### Composed prompts instead of conditionals
 
-Each brief's instructions are assembled at runtime from two files. A **core** for the format (SOCIAL*CORE.TXT or DIRECT_CORE.TXT) handles voice, tone, audience, Slack formatting rules, etc. The event files ({format}*{event}.txt) act as the **pair** that complement that format with event-specific rules and specifications (how to handle that event, what to emphasize, expected inputs, examples, etc.). The system prompt for any brief then becomes the combination of the core (social vs direct) + the event pair (push vs pull request vs release).
+Each brief's instructions are assembled at runtime from two files. A **core** for the format (`SOCIAL_CORE.TXT` or `DIRECT_CORE.TXT`) handles voice, tone, audience, Slack formatting rules, etc. The event files (`{format}_{event}.txt`) act as the **pair** that complement that format with event-specific rules and specifications (how to handle that event, what to emphasize, expected inputs, examples, etc.). The system prompt for any brief then becomes the combination of the core (social vs direct) + the event pair (push vs pull request vs release).
 
-The alternative, one prompt per format with "if this is a release, do X" conditionals, was tested and rejected: `gpt-4o-mini` followed a single explicit conditional about 2 times in 10.
-With composed prompts, the model never sees instructions for an event it isn't handling. As a result, the model gets no context bloating, contradictory expectations, or unused instructions. Additionally, the core files always come first, so the stable part of the prompt is a shared prefix that benefits from prompt caching.
+The alternative, one prompt per format with "if this is a release, do X" conditionals, was tested and rejected: `gpt-4o-mini` followed a single explicit conditional about 2 times in 10. With composed prompts, the model never sees instructions for an event it isn't handling. As a result, the model gets no context bloating, contradictory expectations, or unused instructions. Additionally, the core files always come first, so the stable part of the prompt is a shared prefix that benefits from prompt caching.
 
 ### No duplicate briefs on PR merges
 
-Merging a pull request fires two webhooks: `pull_request` and a `push` to the default branch. GitBrief briefs the PR, which carries the author's own title and description, and skips the push that the merge created. Other event-specific 'quirks' are also filtered out (check server.py to see what makes an event eligible for briefing).
+Merging a pull request fires two webhooks: `pull_request` and a `push` to the default branch. GitBrief briefs the PR, which carries the author's own title and description, and skips the redundant push that the merge created. Other event-specific 'quirks' are also filtered out, such as *closed* but not *merged* PRs, or ignoring release actions other than *published* (check server.py and filters.py to see which conditions make an event eligible for briefing).
 
 ---
 
@@ -245,7 +246,7 @@ The scripts in `scripts/` cover what the tests deliberately mock: real Slack, re
 
 ## Deployment
 
-GitBrief runs on Railway, with the app and a Railway Postgres database in the same project. The app reaches the database over Railway's private network. My endpoint runs on `https://gitbrief.up.railway.app/webhook`. That URL is a webhook receiver, not a website: opening it in a browser returns `405 Method Not Allowed`. Users are added manually for now. Self-serve onboarding through a GitHub App is planned for the next milestone.
+GitBrief runs on Railway, with the app and a Railway Postgres database in the same project. The app reaches the database over Railway's private network. My endpoint runs on `https://gitbrief.up.railway.app/webhook`. That URL is a webhook receiver, not a website: opening it in a browser returns `405 Method Not Allowed`. 
 
 - **CI gates deploys.** Railway deploys from `main` automatically, but only after the GitHub Actions checks pass on that commit.
 - **Config lives in the repo.** `railway.toml` defines the start command, and `.python-version` is the one source for the Python version in both CI and Railway.
@@ -278,7 +279,7 @@ GitBrief runs on Railway, with the app and a Railway Postgres database in the sa
 
 **Event handling**
 
-- There is no size filter yet: every eligible event gets a brief, including trivial pushes such as readme typo fixes. Push payloads carry no line counts, so a meaningful threshold needs the diff data a GitHub App would provide.
+- There is no size filter yet: every eligible event gets a brief, including trivial pushes (such as README typo fixes). Push payloads carry no line counts, so a meaningful threshold needs the diff data a GitHub App would provide.
 - Editing a published release fires `edited`, which doesn't produce a brief.
 - On borderline inputs, release briefs can treat a minor release as a major one.
 - Duplicate suppression only covers merges done in GitHub's interface. A merge made locally and then pushed can still produce both a PR brief and a push brief.
